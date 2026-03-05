@@ -339,20 +339,23 @@ export default class PostgresqlQueryService implements QueryService {
         dataSourceUpdatedAt
       );
 
-      const schema = queryOptions?.schema || 'public';
+      const schema = queryOptions?.schema;
       const search = queryOptions?.search || '';
       const searchPattern = `%${search}%`;
+
+      const allSchemas = !schema || schema === 'all';
 
       let query = `
         SELECT table_name, table_schema
         FROM information_schema.tables
-        WHERE table_schema = ?
-        AND table_type = 'BASE TABLE'
+        WHERE table_type = 'BASE TABLE'
+        AND table_schema NOT IN ('information_schema', 'pg_catalog', 'pg_toast')
+        ${allSchemas ? '' : 'AND table_schema = ?'}
         AND table_name ILIKE ?
-        ORDER BY table_name
+        ORDER BY table_schema, table_name
       `;
 
-      const params: any[] = [schema, searchPattern];
+      const params: any[] = allSchemas ? [searchPattern] : [schema, searchPattern];
 
       let page = 1;
       let limit = 0;
