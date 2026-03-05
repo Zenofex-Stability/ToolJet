@@ -323,26 +323,54 @@ export default class PostgresqlQueryService implements QueryService {
     }
   }
 
-  async listTables(
+    async listTables(
     sourceOptions: SourceOptions,
     dataSourceId: string,
-    dataSourceUpdatedAt: string
+    dataSourceUpdatedAt: string,
+    queryOptions?: { schema?: string; search?: string; page?: number; limit?: number }
   ): Promise<QueryResult> {
     let knexInstance;
     try {
-      knexInstance = await this.getConnection(sourceOptions, {}, true, dataSourceId, dataSourceUpdatedAt);
+      knexInstance = await this.getConnection(
+        sourceOptions,
+        {},
+        true,
+        dataSourceId,
+        dataSourceUpdatedAt
+      );
 
-      const { rows } = await knexInstance.raw(`
-      SELECT table_name 
-      FROM information_schema.tables 
-      WHERE table_schema = 'public' 
-      AND table_type = 'BASE TABLE'
-      ORDER BY table_name;
-    `);
+      const schema = queryOptions?.schema || 'public';
+      const search = queryOptions?.search || '';
+      const searchPattern = `%${search}%`;
 
+      let query = `
+        SELECT table_name, table_schema
+        FROM information_schema.tables
+        WHERE table_schema = ?
+        AND table_type = 'BASE TABLE'
+        AND table_name ILIKE ?
+        ORDER BY table_name
+      `;
+
+      const params: any[] = [schema, searchPattern];
+
+      let page = 1;
+      let limit = 0;
+      let offset = 0;
+
+      if (queryOptions?.limit) {
+        limit = queryOptions.limit;
+        page = queryOptions.page || 1;
+        offset = (page - 1) * limit;
+
+        query += ` LIMIT ? OFFSET ?`;
+        params.push(limit, offset);
+      }
+
+      const { rows } = await knexInstance.raw(query, params);
       return {
         status: 'ok',
-        data: rows,
+        data: rows
       };
     } catch (err) {
       const errorMessage = err.message || 'An unknown error occurred';
