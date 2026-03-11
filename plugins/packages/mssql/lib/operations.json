@@ -58,20 +58,13 @@
         "table": {
           "label": "Table",
           "key": "table",
-          "type": "dynamic-selector",
-          "fxEnabled": false,
-          "autoFetch": true,
-          "operation": {
-            "invokeMethod": "getTables",
-            "label": "Fetch Tables"
-          },
+          "type": "codehinter",
           "lineNumbers": false,
-          "description": "Select a table from the dropdown",
+          "description": "Enter table",
           "width": "320px",
           "height": "36px",
           "className": "codehinter-plugins",
-          "placeholder": "Select table",
-          "order": 20
+          "placeholder": "Enter table"
         },
         "primary_key_column": {
           "label": "Primary key column",

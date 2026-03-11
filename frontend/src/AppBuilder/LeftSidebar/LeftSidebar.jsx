@@ -238,7 +238,7 @@ export const BaseLeftSidebar = ({
           {shouldEnableMultiplayer && <AvatarGroupWrapper darkMode={darkMode} maxDisplay={2} />}
           {shouldEnableMultiplayer && <UpdatePresenceMultiPlayer />}
           <DarkModeToggle switchDarkMode={switchDarkMode} darkMode={darkMode} tooltipPlacement="right" />
-          <SupportButton darkMode={darkMode} />
+          <SupportButton />
         </div>
       </div>
     </div>

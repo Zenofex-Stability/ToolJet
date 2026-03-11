@@ -50,14 +50,6 @@ export class GetDataSourceOauthUrlDto {
 
   @IsOptional()
   plugin_id: string;
-
-  @IsOptional()
-  @IsString()
-  environment_id?: string;
-
-  @IsOptional()
-  @IsUUID()
-  organization_id?: string;
 }
 
 export class AuthorizeDataSourceOauthDto {
